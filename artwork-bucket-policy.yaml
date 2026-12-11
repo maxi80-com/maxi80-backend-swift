@@ -18,6 +18,9 @@ Parameters:
    KeyPrefix:
       Type: String
       Default: v2
+   CampaignsPrefix:
+      Type: String
+      Default: campaigns
 
 Resources:
    ArtworkBucketPolicy:
@@ -33,6 +36,17 @@ Resources:
                     Service: cloudfront.amazonaws.com
                  Action: s3:GetObject
                  Resource: !Sub "arn:aws:s3:::${ArtworkBucket}/${KeyPrefix}/*/artwork.jpg"
+                 Condition:
+                    ArnLike:
+                       AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
+               # Seasonal covers: campaigns/campaigns.json and the images it lists. Public by design,
+               # like artwork; nothing secret goes under this prefix.
+               - Sid: AllowCloudFrontReadCampaigns
+                 Effect: Allow
+                 Principal:
+                    Service: cloudfront.amazonaws.com
+                 Action: s3:GetObject
+                 Resource: !Sub "arn:aws:s3:::${ArtworkBucket}/${CampaignsPrefix}/*"
                  Condition:
                     ArnLike:
                        AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
