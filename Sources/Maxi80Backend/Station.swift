@@ -17,6 +17,11 @@ public struct Station: Codable, Sendable {
     /// names they do not know, so new flags can ship here ahead of the client that reads them.
     public let features: [String: Bool]?
 
+    /// HTTPS URL of the `campaigns.json` manifest the app reads to learn which seasonal covers to
+    /// show. `nil` omits the key, which is what app versions that predate campaigns expect, and tells
+    /// newer apps to show only their bundled covers.
+    public let campaignsUrl: String?
+
     public init(
         name: String,
         streamUrl: String,
@@ -26,7 +31,8 @@ public struct Station: Codable, Sendable {
         websiteUrl: String,
         donationUrl: String,
         defaultCoverUrl: String,
-        features: [String: Bool]? = nil
+        features: [String: Bool]? = nil,
+        campaignsUrl: String? = nil
     ) {
         self.name = name
         self.streamUrl = streamUrl
@@ -40,6 +46,9 @@ public struct Station: Codable, Sendable {
         // payload change for older clients. Collapse it to the absent form.
         let features = features.flatMap { $0.isEmpty ? nil : $0 }
         self.features = features
+        // An empty string would encode as `"campaignsUrl": ""`; collapse it to the absent form, the
+        // same way an unset environment variable is read.
+        self.campaignsUrl = campaignsUrl.flatMap { $0.isEmpty ? nil : $0 }
     }
 
     public static let `default` = Station(
@@ -65,7 +74,24 @@ public struct Station: Codable, Sendable {
             websiteUrl: websiteUrl,
             donationUrl: donationUrl,
             defaultCoverUrl: defaultCoverUrl,
-            features: flags.values
+            features: flags.values,
+            campaignsUrl: campaignsUrl
+        )
+    }
+
+    /// Returns a copy that points the app at the given campaigns manifest.
+    public func withCampaignsURL(_ url: String?) -> Station {
+        Station(
+            name: name,
+            streamUrl: streamUrl,
+            image: image,
+            shortDesc: shortDesc,
+            longDesc: longDesc,
+            websiteUrl: websiteUrl,
+            donationUrl: donationUrl,
+            defaultCoverUrl: defaultCoverUrl,
+            features: features,
+            campaignsUrl: url
         )
     }
 }

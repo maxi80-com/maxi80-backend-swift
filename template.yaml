@@ -114,6 +114,13 @@ Resources:
                # versions expect. Edit here + `make deploy`, or flip immediately with
                # `make set-feature-flags FLAGS="anniversary_cover=false"`.
                FEATURE_FLAGS: "anniversary_cover=true"
+               # URL of the seasonal-covers manifest, served in /station as `campaignsUrl`. It lives
+               # in the artwork bucket under `campaigns/` and is read through CloudFront; "" omits
+               # the key (apps then show only their bundled covers).
+               CAMPAIGNS_URL: !If
+                  - IsArtworkCdnEnabled
+                  - !Sub "https://${ArtworkDistribution.DomainName}/campaigns/campaigns.json"
+                  - ""
          MemorySize: 128
          CodeUri: .build/plugins/AWSLambdaBuilder/outputs/AWSLambdaBuilder/Maxi80Lambda/Maxi80Lambda.zip
          Policies:

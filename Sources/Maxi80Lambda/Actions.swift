@@ -25,8 +25,8 @@ public protocol Action: Sendable {
 public struct StationAction: Action {
     private let station: Station
 
-    public init(featureFlags: FeatureFlags = .none) {
-        self.station = Station.default.withFeatures(featureFlags)
+    public init(featureFlags: FeatureFlags = .none, campaignsURL: String? = nil) {
+        self.station = Station.default.withFeatures(featureFlags).withCampaignsURL(campaignsURL)
     }
 
     public func handle(_ request: Routing.HTTPRequest, _ logger: Logger) async throws -> RouteResponse {
