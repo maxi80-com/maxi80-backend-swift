@@ -30,7 +30,7 @@ struct CampaignsManifestTests {
 
         #expect(noel.enabled && newYear.enabled)
         #expect(noel.end == "2026-12-27")
-        #expect(newYear.start == "2027-01-01")
+        #expect(newYear.start == "2026-12-31")
         #expect(newYear.end == "2027-01-15")
         #expect(noel.covers == ["images/fetes-2026/noel.png"])
         #expect(newYear.covers == ["images/fetes-2026/bonne-annee-2027.png"])
