@@ -21,17 +21,6 @@ Parameters:
       Type: String
       Default: eu-west-1
       Description: Region of MetadataBucket (it is not created by this stack), used for the CloudFront origin
-   ArtworkCdnEnabled:
-      Type: String
-      AllowedValues: ["true", "false"]
-      Default: "false"
-      Description: >-
-         "true" makes /artwork return CloudFront URLs; "false" keeps pre-signed S3 URLs. The
-         distribution exists either way, so it can be verified end to end (curl -I on a
-         cloudfront.net artwork URL returning 200) before any app is pointed at it.
-
-Conditions:
-   IsArtworkCdnEnabled: !Equals [!Ref ArtworkCdnEnabled, "true"]
 
 Resources:
 
@@ -102,12 +91,9 @@ Resources:
                S3_BUCKET: !Ref MetadataBucket
                KEY_PREFIX: v2
                URL_EXPIRATION: "3600"
-               # /artwork returns stable CloudFront URLs instead of pre-signed S3 URLs when
-               # ArtworkCdnEnabled is "true"; "" keeps pre-signed URLs.
-               ARTWORK_BASE_URL: !If
-                  - IsArtworkCdnEnabled
-                  - !Sub "https://${ArtworkDistribution.DomainName}"
-                  - ""
+               # /artwork returns stable CloudFront URLs. Setting this to "" directly on the
+               # function switches back to pre-signed S3 URLs immediately.
+               ARTWORK_BASE_URL: !Sub "https://${ArtworkDistribution.DomainName}"
                # Runtime feature flags served in the /station response, as a comma-separated list
                # of name=bool pairs (lower_snake_case names, true/false or 1/0). An empty string
                # means no `features` key in the payload — the pre-flags behaviour older app
@@ -115,12 +101,8 @@ Resources:
                # `make set-feature-flags FLAGS="anniversary_cover=false"`.
                FEATURE_FLAGS: "anniversary_cover=true"
                # URL of the seasonal-covers manifest, served in /station as `campaignsUrl`. It lives
-               # in the artwork bucket under `campaigns/` and is read through CloudFront; "" omits
-               # the key (apps then show only their bundled covers).
-               CAMPAIGNS_URL: !If
-                  - IsArtworkCdnEnabled
-                  - !Sub "https://${ArtworkDistribution.DomainName}/campaigns/campaigns.json"
-                  - ""
+               # in the artwork bucket under `campaigns/` and is read through CloudFront.
+               CAMPAIGNS_URL: !Sub "https://${ArtworkDistribution.DomainName}/campaigns/campaigns.json"
          MemorySize: 128
          CodeUri: .build/plugins/AWSLambdaBuilder/outputs/AWSLambdaBuilder/Maxi80Lambda/Maxi80Lambda.zip
          Policies:
