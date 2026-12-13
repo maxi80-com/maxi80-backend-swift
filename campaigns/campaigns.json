@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "campaigns": [
+    {
+      "id": "fetes-2026",
+      "enabled": true,
+      "start": "2026-12-15",
+      "end": "2027-01-04",
+      "covers": [
+        "images/fetes-2026/noel.png",
+        "images/fetes-2026/bonne-annee-2027.png"
+      ]
+    },
+    {
+      "id": "anniversaire",
+      "enabled": false,
+      "covers": [
+        "images/anniversaire/25ans-1.png",
+        "images/anniversaire/25ans-2.png",
+        "images/anniversaire/25ans-3.png",
+        "images/anniversaire/25ans-4.png"
+      ]
+    }
+  ]
+}

@@ -104,6 +104,10 @@ before feature flags existed see exactly the payload they shipped against. Clien
 they do not know, and fall back to their compiled-in defaults when `features` is missing. See
 [Feature flags](#feature-flags) for how to flip one.
 
+`campaignsUrl` is an **optional** string: the HTTPS URL of `campaigns.json`, the manifest listing the
+seasonal covers the app may show (see `scripts/campaigns/README.md`). Like `features`, the key is
+absent when `CAMPAIGNS_URL` is unset or empty.
+
 ### `GET /artwork?artist={artist}&title={title}`
 
 Checks S3 for `v2/<artist>/<title>/artwork.jpg`. If present, returns a stable CloudFront URL:
@@ -159,6 +163,7 @@ Runtime configuration is passed to the functions as environment variables (defau
 - `S3_BUCKET` — bucket holding collected artwork and history
 - `KEY_PREFIX` — key prefix within the bucket (`v2`)
 - `URL_EXPIRATION` — pre-signed URL lifetime in seconds (`3600`)
+- `CAMPAIGNS_URL` — manifest URL served as `campaignsUrl` in `/station`
 - `FEATURE_FLAGS` — runtime feature flags served in `/station` (`anniversary_cover=true`)
 
 **AuthorizerLambda**

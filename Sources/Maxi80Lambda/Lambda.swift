@@ -65,7 +65,12 @@ struct Maxi80Lambda: LambdaHandler {
             }
             logger.info("Feature flags: \(featureFlags.values)")
 
-            let station = StationAction(featureFlags: featureFlags)
+            // Where the app finds its seasonal covers manifest; unset/empty means no `campaignsUrl`
+            // key in the /station payload.
+            let campaignsURL = Lambda.env("CAMPAIGNS_URL")
+            logger.info("Campaigns manifest: \(campaignsURL ?? "none")")
+
+            let station = StationAction(featureFlags: featureFlags, campaignsURL: campaignsURL)
             let artwork = ArtworkAction(
                 s3Client: resolvedS3Client,
                 bucket: bucket,
