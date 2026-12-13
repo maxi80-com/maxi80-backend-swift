@@ -117,7 +117,7 @@ Checks S3 for `v2/<artist>/<title>/artwork.jpg`. If present, returns a stable Cl
 ```
 
 The CloudFront domain comes from the `ARTWORK_BASE_URL` environment variable, set by `template.yaml`
-from the `ArtworkDistribution` when the `ArtworkCdnEnabled` parameter is `true`. With `ARTWORK_BASE_URL` empty, the endpoint falls back to a
+from the `ArtworkDistribution`. With `ARTWORK_BASE_URL` empty, the endpoint falls back to a
 pre-signed S3 GET URL. CloudFront serves artwork because S3 internet egress was ~99% of the S3 bill;
 its free tier covers 1 TB/month and the stable URL lets CloudFront and the client cache downloads.
 
@@ -288,33 +288,24 @@ The role's trust policy is pinned to this repo on `refs/heads/main`. The script 
 **re-run it whenever its permissions change** (e.g. after adding CloudFront and the eu-west-1 artwork
 policy stack), otherwise the next CI deploy fails with `AccessDenied`.
 
-### First rollout of CloudFront artwork
+### CloudFront artwork
 
-CloudFront is launched dark: `ArtworkCdnEnabled` (in `samconfig.toml`, both `dev` and `ci`) defaults
-to `false`, so the distribution exists but `/artwork` keeps returning pre-signed S3 URLs and no app
-is affected. Only flip it after a real fetch through CloudFront succeeds — the artwork bucket name
-contains dots, which the S3 wildcard certificate doesn't cover, and only an end-to-end request shows
-whether the CloudFront → S3 origin handshake works.
+`make deploy` creates the eu-west-1 bucket policy stack first, so CloudFront can read artwork as soon as
+the distribution exists. The artwork bucket name contains dots, which the S3 wildcard certificate
+doesn't cover, so check the CloudFront → S3 origin handshake with a real request after a change to the
+distribution:
 
 ```bash
-# 1. Grant the CI role the new CloudFront / eu-west-1 permissions.
-AWS_PROFILE=maxi80 scripts/setup-github-oidc.sh
-# 2. Create the bucket policy stack first, so CloudFront can read artwork as soon as it exists.
-make deploy-artwork-policy
-# 3. Merge → CI deploys the main stack with ArtworkCdnEnabled=false (apps unaffected).
-# 4. Verify CloudFront directly; expect "HTTP/2 200" (a 502 means the origin TLS handshake fails).
 CDN=$(aws cloudformation describe-stacks --stack-name Maxi80Backend-2025 --region eu-central-1 \
   --profile maxi80 --query 'Stacks[0].Outputs[?OutputKey==`ArtworkBaseUrl`].OutputValue' --output text)
-curl -sI "$CDN/v2/Pink%20Floyd/The%20Wall/artwork.jpg" | head -1
-# 5. Only on 200: set ArtworkCdnEnabled=true in samconfig.toml (dev AND ci), merge/deploy, then
-#    check that `make call-artwork` returns a cloudfront.net URL.
+curl -sI "$CDN/v2/Pink%20Floyd/The%20Wall/artwork.jpg" | head -1   # expect HTTP/2 200
 ```
 
-If step 4 returns 502, don't flip the flag. Put an S3 Access Point in front of the bucket and use its
+A 502 means the origin TLS handshake fails. Put an S3 Access Point in front of the bucket and use its
 dot-free alias (`<alias>.s3.eu-west-1.amazonaws.com`) as the CloudFront origin instead.
 
-Rollback: set `ArtworkCdnEnabled=false` in `samconfig.toml` and deploy (or set `ARTWORK_BASE_URL` to
-`""` directly on the function for an immediate switch) to go back to pre-signed S3 URLs. The distribution and bucket policy can stay in place.
+To go back to pre-signed S3 URLs immediately, set `ARTWORK_BASE_URL` to `""` on the function. The
+distribution and bucket policy can stay in place.
 
 ## Testing the deployed API
 
