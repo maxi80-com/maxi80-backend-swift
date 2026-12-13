@@ -157,8 +157,11 @@ struct MetadataParserTests {
             ("MAXI80 - LE POINT METEO", "Maxi80", "LE POINT METEO"),
             ("MUSIC & NEWS AVEC STEF SUR MAXI80 WEEKEND", "Maxi80", "MUSIC & NEWS AVEC STEF SUR MAXI80 WEEKEND"),
             ("SEB SUR MAXI 80 - 1 TUBE ET PUIS C TOUT", "SEB SUR MAXI 80", "1 TUBE ET PUIS C TOUT"),
+            ("Seb sur Maxi80 - UN TUBE ET PUIS C'EST TOUT !", "Seb sur Maxi80", "UN TUBE ET PUIS C'EST TOUT !"),
             ("Votre Horoscope sur MAXI 80", "Maxi80", "Votre Horoscope sur MAXI 80"),
             ("Maxi80 - Le Meilleur Son 80s", "Maxi80", "Le Meilleur Son 80s"),
+            ("CINE 80 C'EST MAXI 80 SUR GRAND ECRAN", "Maxi80", "CINE 80 C'EST MAXI 80 SUR GRAND ECRAN"),
+            ("Le RetroGaming c'est avec Turk182", "Maxi80", "Le RetroGaming c'est avec Turk182"),
             ("Maxi 80 - Eighties Best Music", "Maxi80", "Eighties Best Music"),
             (
                 "Téléchargez notre Appli gratuite dispo sur AppStore et PlayStore", "Maxi80",
