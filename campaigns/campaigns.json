@@ -2,12 +2,20 @@
   "version": 1,
   "campaigns": [
     {
-      "id": "fetes-2026",
+      "id": "noel-2026",
       "enabled": true,
-      "start": "2026-12-15",
-      "end": "2027-01-04",
+      "start": "2026-12-13",
+      "end": "2026-12-27",
       "covers": [
-        "images/fetes-2026/noel.png",
+        "images/fetes-2026/noel.png"
+      ]
+    },
+    {
+      "id": "nouvel-an-2027",
+      "enabled": true,
+      "start": "2027-01-01",
+      "end": "2027-01-15",
+      "covers": [
         "images/fetes-2026/bonne-annee-2027.png"
       ]
     },
