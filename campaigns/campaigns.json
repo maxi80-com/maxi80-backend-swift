@@ -13,7 +13,7 @@
     {
       "id": "nouvel-an-2027",
       "enabled": true,
-      "start": "2027-01-01",
+      "start": "2026-12-31",
       "end": "2027-01-15",
       "covers": [
         "images/fetes-2026/bonne-annee-2027.png"
