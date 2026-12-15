@@ -375,3 +375,4 @@ swift run Maxi80CLI --profile maxi80 --region eu-central-1 get-secrets
 - [`CLAUDE.md`](CLAUDE.md) — full architecture, collector pipeline, S3 layout, and conventions.
 - [`README-IcecastMetadataCollector.md`](README-IcecastMetadataCollector.md) — collector operations.
 - `docs/` — design and plan documents.
+Test change from Strands Factory.
